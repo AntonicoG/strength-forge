@@ -17,13 +17,13 @@ Aplicación web desarrollada con **React**, **TypeScript** y **Tailwind CSS** en
 
 ## Características
 
-* **Planificador semanal de rutinas:** Organización de entrenamientos por día de la semana (ej. *Martes: Pecho y Tríceps*) con asignación de ejercicios, series y repeticiones.
-* **Registro de marcas y cargas:** Seguimiento real del peso levantado en cada sesión (ej. *Press de Banca: 4x8 @ 80 kg*) para visualizar la sobrecarga progresiva.
-* **Motor de gamificación (XP y Niveles):** Ganancia de experiencia al completar entrenamientos, mantener rachas de días consecutivos y batir récords personales (*PR*).
-* **Divisiones por ejercicio e insignias:** Rangos específicos según la marca en cada movimiento (de *Bronce* a *Diamante*) y logros desbloqueables por hitos (ej. *"Primer mes sin fallar"*, *"Club de los 100kg"*).
-* **Tablas de clasificación (Leaderboards):** Rankings comparativos filtrables por ejercicio específico, volumen total mensual o racha de constancia.
-* **Capa de red tipada en el frontend:** Cliente HTTP en TypeScript alineado con los DTOs del backend y gestión de estados de red (`loading`, `data`, `error`).
-* **Arquitectura por capas y documentación:** Separación clara de responsabilidades en el servidor (`routes`, `controllers`, `services`, `config`) y documentación completa del proceso en `docs/`.
+* **Interfaz Command Center *Full-Width*:** Sidebar lateral fija en PC, barra inferior de navegación en móvil, diseño responsive y paleta *Forge Ember*.
+* **Modo Claro / Oscuro y Bilingüe (`ES | EN`):** Selector de tema e internacionalización (`i18n.ts`) persistidos en `localStorage`.
+* **Planificador semanal de rutinas:** Organización de entrenamientos por día con formulario controlado para añadir o eliminar ejercicios, series, repeticiones y peso (kg).
+* **Motor de gamificación (XP y Niveles):** Ganancia de experiencia (+150 XP por sesión), subida de nivel y control de racha diaria.
+* **Divisiones por ejercicio e insignias:** Rangos específicos (`Bronze` a `Diamond`) con barra de progreso hacia el siguiente nivel y logros desbloqueables.
+* **Tablas de clasificación (Leaderboards):** Rankings comparativos filtrables por volumen mensual, racha activa o mejor marca en Press de Banca.
+* **Arquitectura por capas y documentación:** Separación clara de responsabilidades en frontend y backend, con documentación completa en `docs/`.
 
 ---
 
@@ -33,18 +33,18 @@ Aplicación web desarrollada con **React**, **TypeScript** y **Tailwind CSS** en
 | :--- | :--- |
 | React + Vite | Interfaz de usuario basada en componentes reutilizables |
 | TypeScript | Tipado estricto de props, estado y respuestas de la API |
-| Tailwind CSS | Estilos responsive, layout y diseño moderno |
+| Tailwind CSS v4 | Estilos responsive, layout *full-width* y tema claro/oscuro |
 | React Router | Navegación entre páginas y gestión de ruta 404 |
 
 | Backend | Uso |
 | :--- | :--- |
 | Node.js & Express | Servidor HTTP, enrutamiento REST y middlewares |
-| Base de datos *(en definición)* | Persistencia de usuarios, rutinas, marcas, insignias y rachas |
+| Base de datos *(en definición)* | Persistencia según modelo E-R (notación Chen) |
 
 | Auxiliares | Uso |
 | :--- | :--- |
 | Trello (Kanban) | Gestión ágil de tareas, checklists y seguimiento del proyecto |
-| Vercel | Despliegue continuo del frontend (y backend si aplica) |
+| Vercel | Despliegue continuo del frontend |
 | Git & GitHub | Control de versiones |
 
 ---
@@ -58,24 +58,32 @@ strength-forge/
 ├── README.md                   # Documentación principal del proyecto
 ├── docs/                       # Documentación técnica y de gestión
 │   ├── agile.md                # Investigación sobre Agile, Scrum y Kanban
+│   ├── architecture-guide.md   # Función detallada de cada archivo del frontend
+│   ├── CHANGELOG.md            # Historial de cambios por actualización
+│   ├── components.md           # Documentación de componentes reutilizables
+│   ├── design.md               # Arquitectura, API REST y modelo E-R (Chen)
+│   ├── hooks.md                # Documentación de hooks nativos y useGym
 │   ├── idea.md                 # Definición del proyecto, problema y funcionalidades
-│   └── trello-board.md         # Plantilla de respaldo del tablero Kanban
+│   ├── project-management.md   # Organización Kanban y flujo Git
+│   └── trello-board.md         # Estado sincronizado del tablero de Trello
 ├── src/                        # Frontend (React + TypeScript + Tailwind)
-│   ├── api/                    # Cliente HTTP tipado (client.ts)
-│   ├── components/             # Componentes reutilizables
-│   ├── context/                # Estado global (Context API)
-│   ├── hooks/                  # Custom hooks
-│   ├── pages/                  # Vistas y páginas de la aplicación
-│   ├── types/                  # Interfaces y tipos TypeScript
-│   └── utils/                  # Funciones auxiliares
+│   ├── components/
+│   │   ├── layout/AppLayout.tsx
+│   │   └── ui/ (ForgeLogo.tsx, RankBadge.tsx)
+│   ├── context/GymContext.tsx
+│   ├── pages/ (Dashboard, Planner, Gamification, Leaderboard, NotFound)
+│   ├── types/gym.ts
+│   └── utils/ (i18n.ts, mockData.ts)
 └── server/                     # Backend Node.js + Express (arquitectura por capas)
-    ├── package.json            # Dependencias y scripts del servidor
+    ├── package.json
     └── src/
-        ├── index.js            # Punto de entrada de Express
-        ├── config/             # Variables de entorno y configuración de BD
-        ├── routes/             # Definición de endpoints REST
-        ├── controllers/        # Capa HTTP (req/res)
-        └── services/           # Lógica de negocio (XP, rangos, rankings)
+        ├── config/
+        ├── routes/
+        ├── controllers/
+        └── services/
+```
+
+---
 
 ## Cómo ejecutarlo en local
 
@@ -88,38 +96,19 @@ strength-forge/
 
 1. **Clonar el repositorio:**
    ```bash
-   git clone [https://github.com/AntonicoG/strength-forge.git](https://github.com/AntonicoG/strength-forge.git)
+   git clone https://github.com/AntonicoG/strength-forge.git
    cd strength-forge
    ```
 
-2. **Configurar y arrancar el backend (Express):**
-   Abre una terminal y entra en la carpeta `server/`:
+2. **Arrancar el frontend (React + Vite):**
+   ```bash
+   npm install
+   npm run dev
+   ```
+   Abre la URL que indique la terminal (normalmente `http://localhost:5173`).
+
+3. **Backend (en desarrollo):**
    ```bash
    cd server
    npm install
    ```
-   Crea un archivo `.env` en `server/.env` (si no existe) con tus variables de entorno:
-   ```env
-   PORT=3000
-   NODE_ENV=development
-   ```
-   Arranca el servidor en modo desarrollo:
-   ```bash
-   npm run dev
-   ```
-   El backend quedará escuchando en `http://localhost:3000`.
-
-3. **Configurar y arrancar el frontend (React + Vite):**
-   Abre una **segunda terminal** en la raíz del proyecto (`strength-forge/`):
-   ```bash
-   npm install
-   ```
-   Crea un archivo `.env` en la raíz con la URL de la API:
-   ```env
-   VITE_API_URL=http://localhost:3000/api/v1
-   ```
-   Arranca la aplicación:
-   ```bash
-   npm run dev
-   ```
-   Abre la URL que te indique la terminal (normalmente `http://localhost:5173`).
